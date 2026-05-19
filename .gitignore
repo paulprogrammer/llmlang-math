@@ -1,0 +1,16 @@
+# llmlang-math gitignore
+
+# Build artifacts
+*.o
+lib/
+
+# Test binaries
+tests/*_bin
+tests/*.o
+
+# Local Gemini configuration and state
+.gemini/
+
+# Temporary files
+*.tmp
+*.log

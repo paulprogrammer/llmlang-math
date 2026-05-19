@@ -1,0 +1,2 @@
+I math abs
+: main @ abs - 0 10

@@ -1,0 +1,113 @@
+// llmlang Standard Math Library (libm-llm) v0.1.5
+// Pure llmlang implementation of common mathematical operations.
+
+// --- Constants (16.16 Fixed-Point) ---
+
+X : PI 205887
+X : TAU 411775
+X : HALF_PI 102944
+
+// --- Core Arithmetic ---
+
+// X: abs
+X : abs x
+  ? < ⚓ ^0 0
+    - 0 ⮞ ^0
+    ⮞ ^0
+
+// X: factorial
+X : factorial n
+  ? ⚓ ^0
+    * ⚓ ^0 @ factorial - ⮞ ^0 1
+    + 1 * 0 ⮞ ^0
+
+// X: power
+X : power b e
+  ? ⚓ ^0
+    L res @2 power ⚓ ^1 - ⚓ ^0 1
+    + * ⮞ ^2 ⮞ ^0 * 0 ⮞ ^1
+    + 1 * 0 + ⮞ ^1 ⮞ ^0
+
+// X: mod
+X : mod a b
+  L q / ⚓ ^1 ⚓ ^0
+  - ⮞ ^2 * ⮞ ^1 ⮞ ^0
+
+// --- Fixed-Point Math ---
+
+// X: fp_mul (a * b) / 65536
+X : fp_mul a b / * ⮞ ^1 ⮞ ^0 65536
+
+// X: fp_div (a * 65536) / b
+X : fp_div a b / * ⮞ ^1 65536 ⮞ ^0
+
+// --- Trigonometry (Taylor Approximation) ---
+
+// X: sin
+// Returns sin(x) in 16.16 fixed-point.
+// Taylor: x - x^3/6 + x^5/120
+X : sin x
+  L x2 @2 fp_mul ⚓ ^0 ⚓ ^0
+  L x3 @2 fp_mul ⚓ ^1 ⚓ ^0
+  L x5 @2 fp_mul ⚓ ^1 ⚓ ^0
+  // ^0=x5, ^1=x3, ^2=x2, ^3=x
+  L res + - ⚓ ^3 / ⚓ ^1 6 / ⚓ ^0 120
+  // ^0=res, ^1=x5, ^2=x3, ^3=x2, ^4=x
+  + ⮞ ^0 * 0 + ⮞ ^4 + ⮞ ^3 + ⮞ ^2 ⮞ ^1
+
+// X: cos
+// Returns cos(x) in 16.16 fixed-point.
+// Taylor: 1 - x^2/2 + x^4/24
+X : cos x
+  L x2 @2 fp_mul ⚓ ^0 ⚓ ^0
+  L x4 @2 fp_mul ⚓ ^0 ⚓ ^0
+  // ^0=x4, ^1=x2, ^2=x
+  L res + - 65536 / ⚓ ^1 2 / ⚓ ^0 24
+  // ^0=res, ^1=x4, ^2=x2, ^3=x
+  + ⮞ ^0 * 0 + ⮞ ^3 + ⮞ ^2 ⮞ ^1
+
+// X: tan
+X : tan x
+  L s @ sin ⚓ ^0
+  L c @ cos ⮞ ^1
+  @2 fp_div ⮞ ^1 ⮞ ^0
+
+// --- Geometry ---
+
+// Internal: isqrt_rec
+: isqrt_rec x g
+  L n / + ⚓ ^0 / ⚓ ^1 ⚓ ^0 2
+  // ^0=n, ^1=g, ^2=x
+  ? < ⚓ ^0 ⚓ ^1
+    + @2 isqrt_rec ⮞ ^2 ⮞ ^0 * 0 ⮞ ^1
+    + ⮞ ^1 * 0 + ⮞ ^2 ⮞ ^0
+
+// X: sqrt
+X : sqrt x
+  ? ⚓ ^0
+    + @2 isqrt_rec ⚓ ^0 / + 1 ⚓ ^0 2 * 0 ⮞ ^0
+    ⮞ ^0
+
+// X: hypot
+X : hypot a b
+  @ sqrt + * ⚓ ^1 ⮞ ^1 * ⚓ ^0 ⮞ ^0
+
+// X: dist
+X : dist x1 y1 x2 y2
+  @2 hypot - ⮞ ^3 ⮞ ^1 - ⮞ ^2 ⮞ ^0
+
+// --- Utilities ---
+
+X : min a b
+  ? < ⚓ ^1 ⚓ ^0
+    + ⮞ ^1 * 0 ⮞ ^0
+    + ⮞ ^0 * 0 ⮞ ^1
+
+X : max a b
+  ? > ⚓ ^1 ⚓ ^0
+    + ⮞ ^1 * 0 ⮞ ^0
+    + ⮞ ^0 * 0 ⮞ ^1
+
+X : bit_and a b & ⮞ ^1 ⮞ ^0
+X : bit_or a b | ⮞ ^1 ⮞ ^0
+X : bit_xor a b ^ ⮞ ^1 ⮞ ^0

@@ -1,0 +1,11 @@
+I math factorial
+I math abs
+I math sin
+I math PI
+
+: main
+  L f5 @ factorial 5
+  L a10 @ abs - 0 10
+  L s @ sin @ PI
+  // s is ^0, a10 is ^1, f5 is ^2
+  + ⮞ ^2 + ⮞ ^1 ⮞ ^0

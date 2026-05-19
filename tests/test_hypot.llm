@@ -1,0 +1,2 @@
+I math hypot
+: main @ hypot 3 4
